@@ -3,12 +3,17 @@
 
 $ErrorActionPreference = "Stop"
 
-$ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$BicepFile = Join-Path $ProjectRoot "bicep\main.bicep"
-$ArmFile = Join-Path $ProjectRoot "bicep\main.json"
-$ParameterFile = Join-Path $ProjectRoot "parameters\main.parameters.json"
+# PSScriptRoot is <repository>/azure/scripts.
+$AzureRoot = Split-Path -Parent $PSScriptRoot
+$BicepFile = Join-Path $AzureRoot "bicep\main.bicep"
+$ArmFile = Join-Path $AzureRoot "bicep\main.json"
+$ParameterFile = Join-Path $AzureRoot "parameters\main.parameters.json"
 
 Write-Host "Starting Azure IaaS local validation..."
+
+if (-not (Get-Command az -ErrorAction SilentlyContinue)) {
+    throw "Azure CLI was not found. Install Azure CLI and run 'az bicep install'."
+}
 
 Write-Host "1/3 - Compiling Bicep..."
 az bicep build --file $BicepFile
